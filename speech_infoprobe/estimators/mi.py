@@ -1,7 +1,7 @@
 """Mutual information estimators.
 
 For now just the Kraskov-Stoegbauer-Grassberger (KSG) k-nearest neighbour
-estimator. Non-parametric, low bias on smooth densities, but the varaince
+estimator. Non-parametric, low bias on smooth densities, but the variance
 blows up in high dimension. Good for d <= ~20.
 """
 
