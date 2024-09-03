@@ -5,8 +5,7 @@ r"""Coding rate (MCR2-style log-det rate distortion).
     R(Z, \epsilon) = \tfrac12 \log\det\!\Big(I + \frac{d}{N\epsilon^2} Z^\top Z\Big).
 
 The MCR2 objective of Yu et al. (2020) maximises the difference between the rate
-of the whole set and the mean rate of the class-conditional subsets, which is
-what :func:`coding_rate_difference` returns.
+of the whole set and the mean rate of the class-conditional subsets.
 """
 
 from __future__ import annotations
@@ -44,3 +43,12 @@ def coding_rate_difference(z: np.ndarray, labels: np.ndarray,
             continue
         r_class += (zc.shape[0] / n) * _logdet_rate(zc, eps)
     return float(r_all - r_class)
+
+
+def normalised_coding_rate(z: np.ndarray, eps: float = 0.5,
+                           center: bool = True) -> float:
+    """Coding rate divided by the ambient dimension -- a per-dim rate."""
+    z = np.asarray(z, dtype=np.float64)
+    if center:
+        z = z - z.mean(axis=0, keepdims=True)
+    return coding_rate(z, eps) / z.shape[1]
