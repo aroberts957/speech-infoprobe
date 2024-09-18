@@ -28,6 +28,7 @@ def twonn(x: np.ndarray, discard_fraction: float = 0.1,
     r1 = dist[:, 1]
     r2 = dist[:, 2]
 
+    # discard the top fraction of mu (density jumps) before the fit
     mu = np.sort(r2 / r1)
     m = mu.shape[0]
     keep = int(m * (1.0 - discard_fraction))
