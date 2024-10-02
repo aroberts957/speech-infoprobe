@@ -3,7 +3,8 @@
 Examples
 --------
     python -m speech_infoprobe.cli mi --x feats_a.npy --y feats_b.npy --k 5
-    python -m speech_infoprobe.cli entropy --x feats.npy --k 3
+    python -m speech_infoprobe.cli id --x feats.npy --method twonn
+    python -m speech_infoprobe.cli rate --x feats.npy --eps 0.5
 """
 
 from __future__ import annotations
@@ -13,7 +14,9 @@ import sys
 
 import numpy as np
 
+from .estimators.coding_rate import coding_rate
 from .estimators.entropy import kozachenko_leonenko_entropy
+from .estimators.intrinsic_dim import mle_id, participation_ratio, twonn
 from .estimators.mi import ksg_mi
 from .utils.seed import seed_everything
 
@@ -41,6 +44,26 @@ def _cmd_entropy(args) -> None:
     print(f"h(X) = {h:.4f} {unit}  (Kozachenko-Leonenko, k={args.k})")
 
 
+def _cmd_id(args) -> None:
+    x = _load(args.x)
+    if args.method == "twonn":
+        d = twonn(x)
+    elif args.method == "mle":
+        d = mle_id(x)
+    elif args.method == "pr":
+        d = participation_ratio(x)
+    else:  # pragma: no cover - argparse restricts choices
+        raise ValueError(args.method)
+    print(f"intrinsic dim ({args.method}) = {d:.3f}")
+
+
+def _cmd_rate(args) -> None:
+    x = _load(args.x)
+    x = x - x.mean(axis=0, keepdims=True)
+    r = coding_rate(x, eps=args.eps)
+    print(f"R(Z, eps={args.eps}) = {r:.4f} nats")
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="speech-infoprobe",
@@ -61,6 +84,16 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--k", type=int, default=3)
     e.add_argument("--base", type=float, default=None)
     e.set_defaults(func=_cmd_entropy)
+
+    i = sub.add_parser("id", help="intrinsic dimension")
+    i.add_argument("--x", required=True)
+    i.add_argument("--method", choices=["twonn", "mle", "pr"], default="twonn")
+    i.set_defaults(func=_cmd_id)
+
+    r = sub.add_parser("rate", help="MCR2 coding rate")
+    r.add_argument("--x", required=True)
+    r.add_argument("--eps", type=float, default=0.5)
+    r.set_defaults(func=_cmd_rate)
     return p
 
 
