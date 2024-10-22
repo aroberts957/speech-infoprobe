@@ -122,3 +122,12 @@ class SSLFeatureExtractor:
             lengths=lengths,
         )
 
+
+def subsample_frames(x: np.ndarray, n: int,
+                     random_state: Optional[int] = None) -> np.ndarray:
+    """Randomly keep ``n`` frames -- k-NN estimators choke past ~20k points."""
+    rng = np.random.default_rng(random_state)
+    if x.shape[0] <= n:
+        return x
+    idx = rng.choice(x.shape[0], size=n, replace=False)
+    return x[idx]
