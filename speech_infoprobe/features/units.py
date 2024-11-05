@@ -49,3 +49,31 @@ class DiscreteUnitModel:
     def centroids(self) -> np.ndarray:
         return self.km.cluster_centers_
 
+
+def unit_histogram(units: np.ndarray, n_units: int,
+                   normalise: bool = True) -> np.ndarray:
+    """Occupancy histogram over the codebook."""
+    counts = np.bincount(units, minlength=n_units).astype(np.float64)
+    if normalise:
+        total = counts.sum()
+        if total > 0:
+            counts /= total
+    return counts
+
+
+def discrete_entropy(units: np.ndarray, n_units: int,
+                     base: Optional[float] = None) -> float:
+    r"""Plug-in Shannon entropy of a unit stream, :math:`-\sum p\log p`.
+
+    Note this is the *zeroth-order* (unigram) entropy; it ignores temporal
+    structure. See :mod:`speech_infoprobe.analysis.layerwise` for the
+    conditional / bigram version.
+    """
+    import math
+
+    p = unit_histogram(units, n_units, normalise=True)
+    p = p[p > 0]
+    h = float(-np.sum(p * np.log(p)))
+    if base is not None:
+        h /= math.log(base)
+    return h
