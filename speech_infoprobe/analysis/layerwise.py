@@ -100,3 +100,26 @@ def reports_to_table(reports: List[LayerReport]) -> Dict[str, List[float]]:
     keys = list(reports[0].as_dict().keys())
     return {key: [r.as_dict()[key] for r in reports] for key in keys}
 
+
+def conditional_unit_entropy(units: np.ndarray, n_units: int) -> float:
+    r"""First-order (bigram) conditional entropy H(u_t | u_{t-1}) of a unit stream.
+
+    Captures temporal redundancy the unigram entropy misses. Computed from the
+    empirical transition matrix.
+    """
+    import math
+
+    trans = np.zeros((n_units, n_units), dtype=np.float64)
+    for a, b in zip(units[:-1], units[1:]):
+        trans[a, b] += 1.0
+    row_sums = trans.sum(axis=1, keepdims=True)
+    state_prob = row_sums.squeeze() / max(row_sums.sum(), 1.0)
+
+    h = 0.0
+    for i in range(n_units):
+        if row_sums[i] == 0:
+            continue
+        p = trans[i] / row_sums[i]
+        p = p[p > 0]
+        h += state_prob[i] * float(-np.sum(p * np.log(p)))
+    return h
