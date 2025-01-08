@@ -1,10 +1,12 @@
 r"""Intrinsic dimensionality estimators.
 
 * :func:`twonn` -- the TwoNN estimator of Facco et al. (2017).
+* :func:`mle_id` -- the Levina-Bickel maximum-likelihood estimator (2004),
+  averaged over a range of ``k``.
 * :func:`participation_ratio` -- the linear (PCA) participation ratio.
 
-The first estimates a *nonlinear* manifold dimension; the second is a linear
-spread statistic. A big gap between them => strongly curved manifold.
+The first two estimate a *nonlinear* manifold dimension; the last is a linear
+spread statistic. Comparing them is itself informative.
 """
 
 from __future__ import annotations
@@ -44,13 +46,36 @@ def twonn(x: np.ndarray, discard_fraction: float = 0.1,
     return d
 
 
+def mle_id(x: np.ndarray, k1: int = 10, k2: int = 20) -> float:
+    r"""Levina-Bickel MLE of intrinsic dimension, averaged over k.
+
+    .. math::
+
+        \hat m_k(i) = \Big[\frac1{k-1}\sum_{j=1}^{k-1}
+            \log \frac{T_k(i)}{T_j(i)}\Big]^{-1}.
+
+    We average the *inverse* estimates over ``k`` in ``[k1, k2]`` (Bickel's
+    bias-reduced variant) and invert once at the end.
+    """
+    x = np.asarray(x, dtype=np.float64)
+    nn = NearestNeighbors(n_neighbors=k2 + 1).fit(x)
+    dist, _ = nn.kneighbors(x)
+    dist = dist[:, 1:]
+
+    inv_estimates = []
+    for k in range(k1, k2 + 1):
+        tk = dist[:, k - 1][:, None]
+        tj = dist[:, : k - 1]
+        logs = np.log(tk / np.maximum(tj, 1e-12)).mean(axis=1)
+        inv_estimates.append(logs)
+    inv_mean = np.mean(inv_estimates)
+    return float(1.0 / inv_mean)
+
+
 def participation_ratio(x: np.ndarray, center: bool = True) -> float:
     r"""PCA participation ratio (a.k.a. effective dimension).
 
-    .. math:: D_{pr} = \frac{(\sum_i \lambda_i)^2}{\sum_i \lambda_i^2},
-
-    with :math:`\lambda_i` the covariance eigenvalues. Ranges from 1 (rank one)
-    to ``d`` (isotropic).
+    .. math:: D_{pr} = \frac{(\sum_i \lambda_i)^2}{\sum_i \lambda_i^2}.
     """
     x = np.asarray(x, dtype=np.float64)
     if center:
