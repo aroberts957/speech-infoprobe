@@ -207,3 +207,16 @@ class MINE:
                   - (torch.logsumexp(t_marg, 0) - math.log(t_marg.shape[0])))
         return float(mi.item())
 
+    @torch.no_grad()
+    def estimate(self, x: torch.Tensor, y: torch.Tensor) -> float:
+        mi, _, _ = self._dv_objective(x.to(self.device), y.to(self.device))
+        return float(mi.item())
+
+    def fit(self, x: torch.Tensor, y: torch.Tensor, steps: int = 2000,
+            batch_size: int = 256) -> float:
+        n = x.shape[0]
+        last = 0.0
+        for _ in range(steps):
+            idx = torch.randint(0, n, (batch_size,))
+            last = self.step(x[idx], y[idx])
+        return last
