@@ -44,3 +44,19 @@ def test_ksg_non_negative_clip():
     y = rng.standard_normal((50, 1))
     assert ksg_mi(x, y, k=3) >= 0.0
 
+
+def test_infonce_ceiling():
+    import torch
+
+    k = 64
+    scores = torch.eye(k) * 50.0  # perfectly separable -> hits the ceiling
+    bound = infonce_lower_bound(scores)
+    assert bound <= math.log(k) + 1e-5
+    assert bound > math.log(k) - 1e-2
+
+
+def test_ksg_symmetry():
+    x, y = _sample(3000, 0.7, seed=5)
+    a = ksg_mi(x, y, k=4, random_state=0)
+    b = ksg_mi(y, x, k=4, random_state=0)
+    assert abs(a - b) < 0.05
