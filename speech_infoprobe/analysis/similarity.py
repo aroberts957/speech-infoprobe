@@ -75,3 +75,16 @@ def kernel_cka(x: np.ndarray, y: np.ndarray,
         return 0.0
     return float(hsic_xy / den)
 
+
+def layer_cka_matrix(layer_features: dict, kernel: bool = False) -> np.ndarray:
+    """Pairwise CKA across layers -> a (L, L) similarity matrix."""
+    items = sorted(layer_features.items())
+    layers = [x for _, x in items]
+    n = len(layers)
+    mat = np.eye(n)
+    fn = kernel_cka if kernel else linear_cka
+    for i in range(n):
+        for j in range(i + 1, n):
+            s = fn(layers[i], layers[j])
+            mat[i, j] = mat[j, i] = s
+    return mat
