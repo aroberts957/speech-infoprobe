@@ -180,3 +180,20 @@ This extracts every transformer layer, subsamples a common set of frames, runs
 the full estimator panel and writes a tidy JSON table (plus a normalised
 overlay figure if matplotlib is present).
 
+---
+
+## Method notes & caveats
+
+- **Subsample.** All k-NN estimators are roughly $O(N^2)$ in the neighbour
+  search; 5k–10k frames is the sweet spot. More frames mostly buys you variance
+  reduction, not bias.
+- **Discrete features.** KSG/KL assume continuous densities. For k-means units
+  use the dedicated `features/units.py` (unigram + bigram entropy) instead of
+  forcing continuous estimators onto integers.
+- **High dimension.** Do not trust KSG above ~20 dims. Either project
+  (PCA / random projection) first, or switch to MINE and treat the number as a
+  *lower bound*.
+- **Centering.** Coding rate is reported on whatever you pass in; centre the
+  features yourself if you want the rate of the centred distribution (the CLI
+  and the layer-wise driver do).
+
