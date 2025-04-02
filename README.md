@@ -197,3 +197,50 @@ overlay figure if matplotlib is present).
   features yourself if you want the rate of the centred distribution (the CLI
   and the layer-wise driver do).
 
+---
+
+## Calibration
+
+`scripts/synthetic_demo.py` checks KSG and MINE against the closed form for a
+correlated bivariate Gaussian, $I = -\tfrac12\log(1-\rho^2)$:
+
+```
+  rho     true      KSG     MINE
+ 0.20    0.021    0.019    0.024
+ 0.50    0.144    0.139    0.151
+ 0.80    0.511    0.498    0.482
+ 0.90    0.830    0.806    0.771
+```
+
+(MINE under-reports at high MI with a small critic — expected; raise
+`hidden`/`steps`.) The intrinsic-dimension estimators are likewise unit-tested
+against random linear subspaces of known rank in `tests/`.
+
+---
+
+## Repository layout
+
+```
+speech_infoprobe/
+  estimators/        mi.py · entropy.py · coding_rate.py · intrinsic_dim.py
+  features/          extract.py (SSL hidden states) · units.py (k-means units)
+  analysis/          layerwise.py · plots.py
+  utils/             seed.py
+  cli.py
+scripts/             run_layerwise_mi.py · synthetic_demo.py
+tests/               test_mi.py · test_entropy.py · test_coding_rate.py · test_intrinsic_dim.py
+```
+
+---
+
+## What's new
+
+- **0.4 (Apr 2025)** — bias fix in the KL entropy estimator for small $N$;
+  participation ratio; bigram conditional entropy for unit streams; calibration
+  table in the README.
+- **0.3 (Feb 2025)** — MINE estimator with EMA-debiased gradient; InfoNCE bound;
+  layer-wise driver writes tidy JSON.
+- **0.2 (Nov 2024)** — coding rate + MCR2 $\Delta R$; TwoNN / MLE intrinsic
+  dimension; first plots.
+- **0.1 (Sep 2024)** — KSG MI and Kozachenko–Leonenko entropy; CLI scaffold.
+
