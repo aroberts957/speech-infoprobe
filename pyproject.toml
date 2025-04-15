@@ -4,13 +4,25 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "speech-infoprobe"
-version = "0.3.0"
-description = "Information-theoretic probing of SSL speech representations"
+version = "0.4.1"
+description = "Information-theoretic probing of SSL speech representations: MI, entropy, coding-rate, intrinsic dimension"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
 authors = [{ name = "Tai Kong" }]
-keywords = ["speech", "information-theory", "representation-learning"]
+keywords = [
+    "speech",
+    "information-theory",
+    "representation-learning",
+    "self-supervised-learning",
+    "probing",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "numpy>=1.21",
     "scipy>=1.7",
@@ -26,8 +38,15 @@ dev = ["pytest>=7.0", "pytest-cov", "black", "flake8"]
 [project.scripts]
 speech-infoprobe = "speech_infoprobe.cli:main"
 
+[project.urls]
+Homepage = "https://github.com/aroberts957/speech-infoprobe"
+Issues = "https://github.com/aroberts957/speech-infoprobe/issues"
+
 [tool.setuptools.packages.find]
 include = ["speech_infoprobe*"]
+
+[tool.black]
+line-length = 88
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
