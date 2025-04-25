@@ -244,3 +244,35 @@ tests/               test_mi.py · test_entropy.py · test_coding_rate.py · tes
   dimension; first plots.
 - **0.1 (Sep 2024)** — KSG MI and Kozachenko–Leonenko entropy; CLI scaffold.
 
+---
+
+## Citing
+
+If this is useful in your work, a citation is appreciated:
+
+```bibtex
+@misc{kong2025speechinfoprobe,
+  title  = {Information Geometry of Self-Supervised Speech Representations:
+            A Probe-Free Layer-wise Analysis},
+  author = {Kong, Tai},
+  year   = {2025},
+  note   = {preprint},
+  howpublished = {\url{https://github.com/aroberts957/speech-infoprobe}}
+}
+```
+
+### References
+
+- Kraskov, Stögbauer, Grassberger. *Estimating mutual information.* PRE, 2004.
+- Kozachenko, Leonenko. *Sample estimate of the entropy of a random vector.* 1987.
+- Belghazi et al. *MINE: Mutual Information Neural Estimation.* ICML 2018.
+- van den Oord et al. *Representation Learning with Contrastive Predictive Coding.* 2018.
+- Yu et al. *Learning Diverse and Discriminative Representations via MCR2.* NeurIPS 2020.
+- Facco et al. *Estimating the intrinsic dimension of datasets by a minimal neighborhood information.* Sci. Rep. 2017.
+- Levina, Bickel. *Maximum likelihood estimation of intrinsic dimension.* NeurIPS 2004.
+
+---
+
+## License
+
+MIT © 2024–2025 Tai Kong. See [LICENSE](LICENSE).
